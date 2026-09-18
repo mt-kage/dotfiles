@@ -1,10 +1,12 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # Make vim the default editor.
 export EDITOR='vim';
 
 # Enable persistent REPL history for `node`.
-export NODE_REPL_HISTORY=~/.node_history;
+export NODE_REPL_HISTORY="$XDG_STATE_HOME/node/repl_history";
+mkdir -p "$XDG_STATE_HOME/node"
+chmod 700 "$XDG_STATE_HOME/node"
 # Allow 32³ entries; the default is 1000.
 export NODE_REPL_HISTORY_SIZE='32768';
 # Use sloppy mode by default, matching web browsers.
@@ -24,8 +26,7 @@ elif [ -n "$ZSH_VERSION" ]; then
 fi
 
 # Prefer US English and use UTF-8.
-export LANG='en_US.UTF-8';
-export LC_ALL='en_US.UTF-8';
+export LANG="${LANG:-en_US.UTF-8}";
 
 # Highlight section titles in manual pages.
 export LESS_TERMCAP_md=$'\e[1;33m';
@@ -75,4 +76,3 @@ if [ -n "${HOMEBREW_PREFIX:-}" ]; then
     export SDKMAN_DIR="${HOMEBREW_PREFIX}/opt/sdkman-cli/libexec"
   fi
 fi
-

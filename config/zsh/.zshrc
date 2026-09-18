@@ -15,10 +15,16 @@ setopt NO_CASE_GLOB;
 # Append to the zsh history file, rather than overwriting it
 setopt APPEND_HISTORY;
 export HISTFILE="$XDG_STATE_HOME/zsh/history"
-mkdir -p "$XDG_STATE_HOME/zsh"
+export HISTSIZE=65536
+export SAVEHIST=32768
+mkdir -p -m 700 "$XDG_STATE_HOME/zsh"
+touch "$HISTFILE"
+chmod 600 "$HISTFILE"
 
 # Share history between sessions
 setopt SHARE_HISTORY;
+setopt HIST_IGNORE_SPACE HIST_IGNORE_DUPS;
+setopt HIST_FIND_NO_DUPS HIST_EXPIRE_DUPS_FIRST;
 
 # Enable Emacs keybind
 bindkey -e
@@ -35,9 +41,6 @@ if [[ "${TERM}" != "dumb" ]]; then
 	bindkey '^[[3;3~' kill-word
 	bindkey '^[^?' backward-kill-word
 fi
-
-# Autocorrect typos in path names when using `cd`
-setopt CDSPELL 2>/dev/null;
 
 # Enable extended globbing, e.g. `echo **/*.txt`
 setopt EXTENDED_GLOB;
@@ -74,38 +77,10 @@ if [ -e "$HOME/.ssh/config" ]; then
 	fi
 fi
 
-# Google Cloud SDK completion
-if which brew &>/dev/null && [ -f "$(brew --prefix)/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc" ]; then
-	source "$(brew --prefix)/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc";
-fi;
-
-if which brew &>/dev/null && [ -f "$(brew --prefix)/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.zsh.inc" ]; then
-	source "$(brew --prefix)/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.zsh.inc";
-fi;
-
-# direnv
-if which direnv &>/dev/null; then
-	eval "$(direnv hook zsh)";
-fi;
-
 # mise
 if which mise &> /dev/null; then
 	eval "$(mise activate zsh)";
 fi;
 
-# python auto activate
-python_auto_activate() {
-	if [ -e ".venv" ]; then
-		if [ "${VIRTUAL_ENV}" != "$(pwd)/.venv" ]; then
-			source "$(pwd)/.venv/bin/activate"
-		fi
-	else
-		if [ "${VIRTUAL_ENV}" != "" ]; then
-		deactivate
-		fi
-	fi
-}
-precmd_functions+=(python_auto_activate)
-
 # sdkman
-[[ -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
+[[ -n "${SDKMAN_DIR:-}" && -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"

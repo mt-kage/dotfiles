@@ -15,7 +15,7 @@ download() {
   log_info "Download dotfiles start."
 
   if exists_command "git"; then
-    git pull "${GIT_REMOTE_ORIGIN}" "${GIT_DEFAULT_BRANCH}"
+    git -C "${DOTFILES_DIR}" pull --ff-only "${GIT_REMOTE_ORIGIN}" "${GIT_DEFAULT_BRANCH}"
   else
     log_error "git required."
     exit 1
@@ -29,7 +29,6 @@ update() {
 
   download
 
-  cd "${DOTFILES_DIR}" || exit 1
   execute deploy
 
   log_success "Update dotfiles complete!"

@@ -4,11 +4,51 @@ set -euo pipefail
 source "$(dirname "$0")/common.sh"
 
 readonly DRY_RUN="${1:-}"
+BACKUP_DIR="${XDG_STATE_DIR}/dotfiles/backups/$(date '+%Y%m%d-%H%M%S')"
+readonly BACKUP_DIR
+
+backup_existing() {
+  local target="$1"
+  [[ ! -e "${target}" && ! -L "${target}" ]] && return
+
+  local relative_path backup_path
+  relative_path="${target#"${HOME}/"}"
+  backup_path="${BACKUP_DIR}/${relative_path}"
+
+  if [[ "${DRY_RUN}" == "--dry-run" ]]; then
+    echo "  (dry-run) backup \"${target}\" to \"${backup_path}\""
+    return
+  fi
+
+  mkdir -p "$(dirname "${backup_path}")"
+  mv "${target}" "${backup_path}"
+  log_warn "backed up existing path: ${target} -> ${backup_path}"
+}
+
+link_managed() {
+  local source_path="$1"
+  local target_path="$2"
+
+  if [[ -L "${target_path}" && "$(readlink "${target_path}")" == "${source_path}" ]]; then
+    log_info "already linked: ${target_path}"
+    return
+  fi
+
+  backup_existing "${target_path}"
+
+  if [[ "${DRY_RUN}" == "--dry-run" ]]; then
+    echo "  (dry-run) mkdir -p \"$(dirname "${target_path}")\""
+    echo "  (dry-run) ln -s \"${source_path}\" \"${target_path}\""
+  else
+    mkdir -p "$(dirname "${target_path}")"
+    ln -s "${source_path}" "${target_path}"
+  fi
+}
 
 cleanup_old_configs() {
   log_info "cleanup old configs start..."
 
-  local -a search_dirs=("${HOME}" "${HOME}/.config")
+  local -a search_dirs=("${HOME}" "${XDG_CONFIG_DIR}")
   local removed=0
 
   for search_dir in "${search_dirs[@]}"; do
@@ -39,11 +79,7 @@ deploy_home() {
   for file in .??*; do
     [[ "$file" = ".git" ]] && continue
     [[ "$file" = ".DS_Store" ]] && continue
-    if [[ "${DRY_RUN}" == "--dry-run" ]]; then
-      echo "  (dry-run) ln -fvns \"${HOME_DIR}/${file}\" \"${HOME}/${file}\""
-    else
-      ln -fvns "${HOME_DIR}/${file}" "${HOME}/${file}"
-    fi
+    link_managed "${HOME_DIR}/${file}" "${HOME}/${file}"
   done
   log_success "deploy home configs"
 }
@@ -51,7 +87,7 @@ deploy_home() {
 deploy_config() {
   log_info "deploy XDG configs start..."
   
-  local xdg_config_dir="${HOME}/.config"
+  local xdg_config_dir="${XDG_CONFIG_DIR}"
   if [[ "${DRY_RUN}" != "--dry-run" ]]; then
     mkdir -p "${xdg_config_dir}"
   else
@@ -61,11 +97,7 @@ deploy_config() {
   cd "${CONFIG_DIR}" || exit 1
   for dir in *; do
     [[ ! -d "${dir}" ]] && continue
-    if [[ "${DRY_RUN}" == "--dry-run" ]]; then
-      echo "  (dry-run) ln -fvns \"${CONFIG_DIR}/${dir}\" \"${xdg_config_dir}/${dir}\""
-    else
-      ln -fvns "${CONFIG_DIR}/${dir}" "${xdg_config_dir}/${dir}"
-    fi
+    link_managed "${CONFIG_DIR}/${dir}" "${xdg_config_dir}/${dir}"
   done
   log_success "deploy XDG configs"
 }
@@ -77,17 +109,17 @@ deploy_karabiner() {
   fi
 
   log_info "deploy karabiner start..."
-  if [[ "${DRY_RUN}" == "--dry-run" ]]; then
-    echo "  (dry-run) ln -fvns \"${KARABINER_DIR}/karabiner.json\" \"${HOME}/.config/karabiner/karabiner.json\""
-  else
-    ln -fvns "${KARABINER_DIR}/karabiner.json" "${HOME}/.config/karabiner/karabiner.json"
-  fi
+  link_managed "${KARABINER_DIR}/karabiner.json" "${XDG_CONFIG_DIR}/karabiner/karabiner.json"
   log_success "deploy karabiner"
 }
 
 deploy_mise() {
   log_info "deploy mise start..."
-  mise -C ~ install
+  if [[ "${DRY_RUN}" == "--dry-run" ]]; then
+    echo "  (dry-run) mise -C \"${HOME}\" install --locked"
+  else
+    mise -C "${HOME}" install --locked
+  fi
   log_success "deploy mise"
 }
 

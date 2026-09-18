@@ -26,16 +26,14 @@ initialize_brew() {
     if [ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
       eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
     elif [ -x "$HOME/.linuxbrew/bin/brew" ]; then
-      eval "$($HOME/.linuxbrew/bin/brew shellenv)"
+      eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
     fi
   fi
 
   log_info "initialize brew..."
   brew doctor || true
   brew update
-  brew upgrade
-  brew bundle
-  brew cleanup -s
+  brew bundle install --no-upgrade --file="${DOTFILES_DIR}/Brewfile"
 
   log_success "initialize brew"
 }
@@ -124,7 +122,7 @@ initialize_wsl() {
   local gcm_path="/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe"
   if [[ -f "${gcm_path}" ]]; then
     log_info "Configuring Git Credential Manager for Windows..."
-    git config --global credential.helper "${gcm_path}"
+    git config --global credential.helper "!\"${gcm_path}\""
   fi
 
   log_success "initialize wsl"

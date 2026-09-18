@@ -50,9 +50,18 @@ switch_shell() {
   log_info "Switch to:     $target ($target_path)"
 
   read -rp "Switch default shell to $target? [y/N] " answer
-  if [[ "${answer,,}" != "y" ]]; then
-    log_warn "Cancelled."
-    exit 0
+  case "${answer}" in
+    y|Y) ;;
+    *)
+      log_warn "Cancelled."
+      exit 0
+      ;;
+  esac
+
+  if [[ -r /etc/shells ]] && ! grep -Fxq "${target_path}" /etc/shells; then
+    log_error "${target_path} is not registered in /etc/shells."
+    log_info "Register it before running this command again."
+    exit 1
   fi
 
   chsh -s "$target_path"

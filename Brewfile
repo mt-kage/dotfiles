@@ -1,5 +1,3 @@
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "sdkman/tap"
 
 brew "autoconf"
@@ -30,7 +28,6 @@ brew "libiconv"
 brew "libxml2"
 brew "libzip"
 brew "lua"
-brew "mas"
 brew "mcp-proxy"
 brew "mise"
 brew "mysql"
@@ -52,6 +49,8 @@ brew "sdkman/tap/sdkman-cli"
 
 if OS.mac?
 cask_args appdir: "/Applications"
+
+brew "mas"
 
 cask "1password"
 cask "1password-cli"

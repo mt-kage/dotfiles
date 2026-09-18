@@ -5,8 +5,16 @@ readonly DOTFILES_DIR
 readonly SCRIPT_DIR="${DOTFILES_DIR}/scripts"
 readonly HOME_DIR="${DOTFILES_DIR}/home"
 readonly CONFIG_DIR="${DOTFILES_DIR}/config"
-readonly VIM_DIR="${DOTFILES_DIR}/vim"
 readonly KARABINER_DIR="${DOTFILES_DIR}/karabiner"
+case "${XDG_CONFIG_HOME:-}" in
+  /*) XDG_CONFIG_DIR="${XDG_CONFIG_HOME}" ;;
+  *) XDG_CONFIG_DIR="${HOME}/.config" ;;
+esac
+case "${XDG_STATE_HOME:-}" in
+  /*) XDG_STATE_DIR="${XDG_STATE_HOME}" ;;
+  *) XDG_STATE_DIR="${HOME}/.local/state" ;;
+esac
+readonly XDG_CONFIG_DIR XDG_STATE_DIR
 
 readonly RED='\033[0;31m'
 readonly GREEN='\033[0;32m'

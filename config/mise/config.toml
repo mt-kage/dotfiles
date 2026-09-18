@@ -1,7 +1,8 @@
 [tools]
 node = "22"
 python = "3.13"
-go = "1.25"
+go = "1.27"
 
 [settings]
 idiomatic_version_file_enable_tools = ["python", "node", "go"]
+python.uv_venv_auto = "source"
