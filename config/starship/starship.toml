@@ -1,0 +1,91 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Keep the shared two-line Solarized prompt, without requiring a Nerd Font.
+format = '$username$hostname[: ](bold 15)$directory$git_branch$git_commit$git_state$git_status$python${custom.python_version}$nodejs$golang$java$cmd_duration$line_break$character'
+add_newline = true
+continuation_prompt = '[→](bold 136) '
+
+[username]
+show_always = true
+format = '[$user]($style)'
+style_user = 'bold 166'
+style_root = 'bold 124'
+
+[hostname]
+ssh_only = true
+format = '[@$hostname]($style)'
+style = 'bold 124'
+
+[directory]
+format = '[$path]($style)'
+style = 'bold 64'
+truncation_length = 0
+truncate_to_repo = false
+
+[git_branch]
+format = ' [\[](bold 15)[$branch]($style)[\]](bold 15)'
+style = 'bold 61'
+only_attached = true
+
+[git_commit]
+format = ' [\[](bold 15)[$hash]($style)[\]](bold 15)'
+style = 'bold 61'
+only_detached = true
+commit_hash_length = 7
+
+[git_state]
+format = ' [$state( $progress_current/$progress_total)]($style)'
+style = 'bold 136'
+
+[git_status]
+# Preserve + ! ? $; also distinguish deletions, renames and conflicts in ASCII.
+format = '( [\[$staged$modified$deleted$renamed$conflicted$untracked$stashed$ahead_behind\]]($style))'
+style = 'bold 15'
+ignore_submodules = true
+staged = '+'
+modified = '!'
+deleted = 'x'
+renamed = '>'
+conflicted = '='
+untracked = '?'
+stashed = '\$'
+ahead = '↑${count}'
+behind = '↓${count}'
+diverged = '↑${ahead_count}↓${behind_count}'
+
+[python]
+# The active virtual environment is useful even outside a project directory.
+format = '( [venv:$virtualenv]($style))'
+style = 'bold 136'
+generic_venv_names = ['.venv', 'venv']
+
+[custom.python_version]
+# The built-in Python module also activates in a venv outside a project.
+# Detect project files separately so only project directories show the version.
+command = 'python3 --version'
+shell = ['sh']
+detect_files = ['pyproject.toml', 'uv.lock', '.python-version', 'Pipfile', 'requirements.txt', 'setup.py', 'tox.ini', '__init__.py']
+detect_extensions = ['py', 'ipynb']
+format = ' [$output]($style)'
+style = 'bold 136'
+
+[nodejs]
+format = '( [node $version]($style))'
+style = 'bold 64'
+
+[golang]
+format = '( [go $version]($style))'
+style = 'bold 37'
+
+[java]
+format = '( [java $version]($style))'
+style = 'bold 166'
+
+[cmd_duration]
+min_time = 3000
+format = ' [took $duration]($style)'
+style = 'bold 136'
+
+[character]
+success_symbol = '[\$](bold 15)'
+error_symbol = '[\$](bold 124)'

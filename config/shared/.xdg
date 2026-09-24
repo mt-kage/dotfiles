@@ -12,3 +12,5 @@ export XDG_SHARED_CONFIG_HOME="$XDG_CONFIG_HOME/shared"
 # Tool-specific XDG overrides
 export VIMINIT="source $XDG_CONFIG_HOME/vim/vimrc"
 export WGETRC="$XDG_CONFIG_HOME/wget/.wgetrc"
+export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
+export STARSHIP_CACHE="$XDG_CACHE_HOME/starship"

@@ -3,11 +3,10 @@ if [ -z "$ZPROFILE_LOADED" ]; then
     [ -n "$PS1" ] && [ -f $ZDOTDIR/.zprofile ] && source $ZDOTDIR/.zprofile;
 fi
 
-# Load the shell dotfiles, and then some:
-for file in "${ZDOTDIR}"/.zsh_prompt "${XDG_SHARED_CONFIG_HOME}"/.aliases; do
-	[ -r "$file" ] && [ -f "$file" ] && source "$file";
-done;
-unset file;
+# Load shared aliases.
+if [[ -r "${XDG_SHARED_CONFIG_HOME}/.aliases" ]]; then
+	source "${XDG_SHARED_CONFIG_HOME}/.aliases"
+fi
 
 # Case-insensitive globbing (used in pathname expansion)
 setopt NO_CASE_GLOB;
@@ -84,3 +83,11 @@ fi;
 
 # sdkman
 [[ -n "${SDKMAN_DIR:-}" && -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
+
+# Initialize the prompt after tools that modify PATH or install shell hooks.
+# Keep the existing prompt until Starship and its configuration are deployed.
+if command -v starship >/dev/null 2>&1 && [[ -r "${STARSHIP_CONFIG:-}" ]]; then
+	eval "$(starship init zsh)"
+else
+	source "${ZDOTDIR}/.zsh_prompt"
+fi

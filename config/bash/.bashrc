@@ -2,11 +2,10 @@
 # This file only configures interactive shells.
 [[ $- == *i* ]] || return
 
-# Load the shell dotfiles, and then some:
-for file in "${XDG_CONFIG_HOME}/bash"/.bash_prompt "${XDG_SHARED_CONFIG_HOME}"/.aliases; do
-	[ -r "$file" ] && [ -f "$file" ] && source "$file";
-done;
-unset file;
+# Load shared aliases.
+if [[ -r "${XDG_SHARED_CONFIG_HOME}/.aliases" ]]; then
+	source "${XDG_SHARED_CONFIG_HOME}/.aliases"
+fi
 
 # Case-insensitive globbing (used in pathname expansion)
 shopt -s nocaseglob;
@@ -61,3 +60,11 @@ fi;
 
 # sdkman
 [[ -n "${SDKMAN_DIR:-}" && -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
+
+# Initialize the prompt after tools that modify PATH or install shell hooks.
+# Keep the existing prompt until Starship and its configuration are deployed.
+if command -v starship >/dev/null 2>&1 && [[ -r "${STARSHIP_CONFIG:-}" ]]; then
+	eval "$(starship init bash)"
+else
+	source "${XDG_CONFIG_HOME}/bash/.bash_prompt"
+fi

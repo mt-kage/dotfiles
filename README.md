@@ -35,3 +35,29 @@ bash scripts/lib/deploy.sh --dry-run
 
 Tool versions and download checksums are recorded in `config/mise/mise.lock`.
 Refresh them intentionally with `mise lock --global --bump`.
+
+## Shell prompt
+
+Bash and Zsh use Starship with a shared two-line Solarized configuration in
+`config/starship/starship.toml`. No Nerd Font is required. The prompt shows the
+username, full path (with `~` for home), Git branch or detached commit, and Git
+status. It also shows a hostname over SSH, Git operations and tracking-branch
+distance, an active Python virtual environment, and versions of Python,
+Node.js, Go or Java in matching project directories. Commands taking at least
+three seconds show their duration. The `$` turns red after a failed command.
+
+For an existing installation, install Starship and deploy its configuration:
+
+```bash
+brew install starship
+bash scripts/lib/deploy.sh
+```
+
+Open a new terminal after deployment. `dot-update` does not install new Brewfile
+packages. Shells use the previous prompt if Starship or its configuration is
+missing, so other machines can be migrated independently.
+
+`STARSHIP_CONFIG` points to `$XDG_CONFIG_HOME/starship/starship.toml`, and logs go
+under `$XDG_CACHE_HOME/starship`. Use `starship timings` in a project directory to
+investigate slow rendering. In WSL, Git status can be slow under `/mnt/c/`; prefer
+projects in the Linux filesystem or disable `[git_status]` when needed.
