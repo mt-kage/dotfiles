@@ -81,6 +81,11 @@ if which mise &> /dev/null; then
 	eval "$(mise activate zsh)";
 fi;
 
+# direnv
+if command -v direnv >/dev/null 2>&1; then
+	eval "$(direnv hook zsh)"
+fi
+
 # sdkman
 [[ -n "${SDKMAN_DIR:-}" && -s "${SDKMAN_DIR}/bin/sdkman-init.sh" ]] && source "${SDKMAN_DIR}/bin/sdkman-init.sh"
 
