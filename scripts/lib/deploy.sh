@@ -123,15 +123,60 @@ deploy_mise() {
   log_success "deploy mise"
 }
 
+deploy_iterm() {
+  if ! is_macos; then
+    log_info "skip deploy iTerm2 (not macOS)"
+    return
+  fi
+
+  log_info "deploy iTerm2 start..."
+  local domain="com.googlecode.iterm2"
+  local prefs_dir="${DOTFILES_DIR}/iTerm"
+
+  if [[ "$(defaults read "${domain}" PrefsCustomFolder 2>/dev/null || true)" == "${prefs_dir}" \
+    && "$(defaults read "${domain}" LoadPrefsFromCustomFolder 2>/dev/null || true)" == "1" ]]; then
+    log_info "iTerm2 already loads settings from ${prefs_dir}"
+    return
+  fi
+
+  if [[ "${DRY_RUN}" == "--dry-run" ]]; then
+    echo "  (dry-run) defaults write ${domain} PrefsCustomFolder -string \"${prefs_dir}\""
+    echo "  (dry-run) defaults write ${domain} LoadPrefsFromCustomFolder -bool true"
+    return
+  fi
+
+  defaults write "${domain}" PrefsCustomFolder -string "${prefs_dir}"
+  defaults write "${domain}" LoadPrefsFromCustomFolder -bool true
+  if pgrep -x iTerm2 >/dev/null; then
+    log_warn "restart iTerm2 to load the settings."
+  fi
+  log_success "deploy iTerm2"
+}
+
+deploy_dock() {
+  if ! is_macos; then
+    log_info "skip deploy dock (not macOS)"
+    return
+  fi
+
+  log_info "deploy dock start..."
+  local -a args=(--if-changed)
+  [[ "${DRY_RUN}" == "--dry-run" ]] && args+=(--dry-run)
+  /bin/bash "${SCRIPT_DIR}/dock.sh" "${args[@]}" || log_warn "failed to configure dock. continue."
+}
+
 deploy() {
   log_info "deploy start."
   [[ "${DRY_RUN}" == "--dry-run" ]] && log_warn "DRY-RUN mode: no changes will be made"
 
+  load_brew_env
   cleanup_old_configs
   deploy_home
   deploy_config
   deploy_karabiner
+  deploy_iterm
   deploy_mise
+  deploy_dock
 
   if [[ "${DRY_RUN}" != "--dry-run" ]]; then
     # Reload shell config in a login shell subprocess.

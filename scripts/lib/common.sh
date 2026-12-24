@@ -72,6 +72,23 @@ is_ubuntu() {
   fi
 }
 
+# Each script runs in its own process, so a freshly installed brew is not on PATH.
+load_brew_env() {
+  if is_macos; then
+    if is_arm && [ -x "/opt/homebrew/bin/brew" ]; then
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -x "/usr/local/bin/brew" ]; then
+      eval "$(/usr/local/bin/brew shellenv)"
+    fi
+  elif is_linux; then
+    if [ -x "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
+      eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    elif [ -x "$HOME/.linuxbrew/bin/brew" ]; then
+      eval "$("$HOME/.linuxbrew/bin/brew" shellenv)"
+    fi
+  fi
+}
+
 show_banner() {
   cat <<'EOF'
            _        _                       __  _       _    __ _ _

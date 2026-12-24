@@ -25,6 +25,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/mt-kage/dotfiles/main/sc
 dot-update
 ```
 
+On macOS, both install and update also point iTerm2 at `iTerm/` and build the Dock
+from `scripts/dock.sh`. The Dock is rebuilt only when that script or the set of
+installed apps changes, so manual changes otherwise survive an update. Rebuild it
+at any time with `bash scripts/dock.sh`.
+
 Existing files that conflict with managed links are backed up under
 `$XDG_STATE_HOME/dotfiles/backups/` before deployment. Preview deployment
 without changing files with:
