@@ -29,3 +29,5 @@ Temporary Items
 .apdisk
 
 .idea
+
+**/.claude/settings.local.json

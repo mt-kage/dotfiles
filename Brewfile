@@ -51,6 +51,7 @@ brew "sdkman/tap/sdkman-cli"
 if OS.mac?
 cask_args appdir: "/Applications"
 
+brew "dockutil"
 brew "mas"
 
 cask "1password"
